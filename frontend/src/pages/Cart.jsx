@@ -8,6 +8,7 @@ const Cart = () => {
   const dispatch = useDispatch();
 
   const cart = useSelector((state) => state.cart);
+  const { userInfo } = useSelector((state) => state.auth);
   const { cartItems } = cart;
 
   const addToCartHandler = (product, qty) => {
@@ -19,7 +20,7 @@ const Cart = () => {
   };
 
   const checkoutHandler = () => {
-    navigate("/login?redirect=/shipping");
+    navigate(userInfo ? "/shipping" : "/login?redirect=/shipping");
   };
 
   return (

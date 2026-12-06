@@ -43,6 +43,11 @@ const Product = () => {
     useCreateReviewMutation();
 
   const addToCartHandler = () => {
+    if (!userInfo) {
+      toast.info("Please sign in to add items to your cart");
+      navigate("/login");
+      return;
+    }
     dispatch(addToCart({ ...product, qty }));
     navigate("/cart");
   };

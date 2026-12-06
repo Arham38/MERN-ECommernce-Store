@@ -6,8 +6,9 @@ import favoritesReducer from "../redux/features/favorites/favoriteSlice";
 import cartSliceReducer from "../redux/features/cart/cartSlice";
 import shopReducer from "../redux/features/shop/shopSlice";
 import { getFavoritesFromLocalStorage } from "../Utils/localStorage";
+import { getSessionUserId } from "../Utils/cartUtils";
 
-const initialFavorites = getFavoritesFromLocalStorage() || [];
+const initialFavorites = getFavoritesFromLocalStorage(getSessionUserId()) || [];
 
 const store = configureStore({
   reducer: {

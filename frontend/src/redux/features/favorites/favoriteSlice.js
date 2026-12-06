@@ -1,11 +1,13 @@
 import { createSlice } from "@reduxjs/toolkit";
+import { getFavoritesFromLocalStorage } from "../../../Utils/localStorage";
+import { logout, setCredentials } from "../auth/authSlice";
 
 const favoriteSlice = createSlice({
   name: "favorites",
   initialState: [],
   reducers: {
     addToFavorites: (state, action) => {
-      // Checkif the product is not already favorites
+      // Check if the product is not already in favorites
       if (!state.some((product) => product._id === action.payload._id)) {
         state.push(action.payload);
       }
@@ -14,10 +16,17 @@ const favoriteSlice = createSlice({
       // Remove the product with the matching ID
       return state.filter((product) => product._id !== action.payload._id);
     },
-    setFavorites: (state, action) => {
+    setFavorites: (_state, action) => {
       // Set the favorites from localStorage
       return action.payload;
     },
+  },
+  extraReducers: (builder) => {
+    builder
+      .addCase(setCredentials, (_state, action) =>
+        getFavoritesFromLocalStorage(action.payload?._id)
+      )
+      .addCase(logout, () => []);
   },
 });
 

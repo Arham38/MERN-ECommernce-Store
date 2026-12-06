@@ -1,15 +1,38 @@
 import { createSlice } from "@reduxjs/toolkit";
-import { updateCart } from "../../../Utils/cartUtils";
+import {
+  getCartStorageKey,
+  getSessionUserId,
+  updateCart,
+} from "../../../Utils/cartUtils";
+import { logout, setCredentials } from "../auth/authSlice";
 
-const initialState = localStorage.getItem("cart")
-  ? JSON.parse(localStorage.getItem("cart"))
-  : { cartItems: [], shippingAddress: {}, paymentMethod: "PayPal" };
+const emptyCartState = () => ({
+  cartItems: [],
+  shippingAddress: {},
+  paymentMethod: "PayPal",
+});
+
+const loadCartForUser = (userId) => {
+  const key = getCartStorageKey(userId);
+  if (!key) return emptyCartState();
+  try {
+    const saved = localStorage.getItem(key);
+    return saved ? JSON.parse(saved) : emptyCartState();
+  } catch {
+    return emptyCartState();
+  }
+};
+
+const initialState = loadCartForUser(getSessionUserId());
 
 const cartSlice = createSlice({
   name: "cart",
   initialState,
   reducers: {
     addToCart: (state, action) => {
+      const userId = getSessionUserId();
+      if (!userId) return state;
+
       const { user, rating, numReviews, reviews, ...item } = action.payload;
       const existItem = state.cartItems.find((x) => x._id === item._id);
 
@@ -20,30 +43,47 @@ const cartSlice = createSlice({
       } else {
         state.cartItems = [...state.cartItems, item];
       }
-      return updateCart(state, item);
+      return updateCart(state, userId);
     },
 
     removeFromCart: (state, action) => {
+      const userId = getSessionUserId();
+      if (!userId) return state;
+
       state.cartItems = state.cartItems.filter((x) => x._id !== action.payload);
-      return updateCart(state);
+      return updateCart(state, userId);
     },
 
     saveShippingAddress: (state, action) => {
+      const userId = getSessionUserId();
+      if (!userId) return;
       state.shippingAddress = action.payload;
-      localStorage.setItem("cart", JSON.stringify(state));
+      localStorage.setItem(getCartStorageKey(userId), JSON.stringify(state));
     },
 
     savePaymentMethod: (state, action) => {
+      const userId = getSessionUserId();
+      if (!userId) return;
       state.paymentMethod = action.payload;
-      localStorage.setItem("cart", JSON.stringify(state));
+      localStorage.setItem(getCartStorageKey(userId), JSON.stringify(state));
     },
 
-    clearCartItems: (state, action) => {
+    clearCartItems: (state) => {
+      const userId = getSessionUserId();
       state.cartItems = [];
-      localStorage.setItem("cart", JSON.stringify(state));
+      if (userId) {
+        localStorage.setItem(getCartStorageKey(userId), JSON.stringify(state));
+      }
     },
 
-    resetCart: (state) => (state = initialState),
+    resetCart: () => emptyCartState(),
+  },
+  extraReducers: (builder) => {
+    builder
+      .addCase(setCredentials, (_state, action) =>
+        loadCartForUser(action.payload?._id)
+      )
+      .addCase(logout, () => emptyCartState());
   },
 });
 

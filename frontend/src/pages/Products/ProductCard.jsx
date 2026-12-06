@@ -1,14 +1,22 @@
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { AiOutlineShoppingCart } from "react-icons/ai";
-import { useDispatch } from "react-redux";
+import { useDispatch, useSelector } from "react-redux";
 import { addToCart } from "../../redux/features/cart/cartSlice";
 import { toast } from "react-toastify";
 import HeartIcon from "./HeartIcon";
 
 const ProductCard = ({ p }) => {
   const dispatch = useDispatch();
+  const navigate = useNavigate();
+  const { userInfo } = useSelector((state) => state.auth);
 
   const addToCartHandler = (product, qty) => {
+    if (!userInfo) {
+      toast.info("Please sign in to add items to your cart");
+      navigate("/login");
+      return;
+    }
+
     dispatch(addToCart({ ...product, qty }));
     toast.success("Item added successfully", {
       position: "top-right",

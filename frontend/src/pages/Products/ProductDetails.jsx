@@ -59,6 +59,11 @@ const ProductDetails = () => {
   };
 
   const addToCartHandler = () => {
+    if (!userInfo) {
+      toast.info("Please sign in to add items to your cart");
+      navigate("/login");
+      return;
+    }
     dispatch(addToCart({ ...product, qty }));
     navigate("/cart");
   };
@@ -142,7 +147,7 @@ const ProductDetails = () => {
                   <div>
                     <select
                       value={qty}
-                      onChange={(e) => setQty(e.target.value)}
+                      onChange={(e) => setQty(Number(e.target.value))}
                       className="p-2 w-[6rem] rounded-lg text-black"
                     >
                       {[...Array(product.countInStock).keys()].map((x) => (

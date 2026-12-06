@@ -1,6 +1,8 @@
 import { useEffect } from "react";
-import { FaHeart, FaRegHeart, FaVaadin } from "react-icons/fa";
+import { FaHeart, FaRegHeart } from "react-icons/fa";
 import { useSelector, useDispatch } from "react-redux";
+import { useNavigate } from "react-router-dom";
+import { toast } from "react-toastify";
 import {
   addToFavorites,
   removeFromFavorites,
@@ -15,23 +17,34 @@ import {
 
 const HeartIcon = ({ product }) => {
   const dispatch = useDispatch();
+  const navigate = useNavigate();
+  const { userInfo } = useSelector((state) => state.auth);
   const favorites = useSelector((state) => state.favorites) || [];
-  const isFavorite = favorites.some((p) => p._id === product._id);
+  const isFavorite = Boolean(userInfo) && favorites.some((p) => p._id === product._id);
 
   useEffect(() => {
-    const favoritesFromLocalStorage = getFavoritesFromLocalStorage();
+    const favoritesFromLocalStorage = userInfo?._id
+      ? getFavoritesFromLocalStorage(userInfo._id)
+      : [];
     dispatch(setFavorites(favoritesFromLocalStorage));
-  }, []);
+  }, [dispatch, userInfo?._id]);
 
-  const toggleFavorites = () => {
+  const toggleFavorites = (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+
+    if (!userInfo) {
+      toast.info("Please sign in to save favorites");
+      navigate("/login");
+      return;
+    }
+
     if (isFavorite) {
       dispatch(removeFromFavorites(product));
-      // remove the product from the localStorage as well
-      removeFavoriteFromLocalStorage(product._id);
+      removeFavoriteFromLocalStorage(product._id, userInfo._id);
     } else {
       dispatch(addToFavorites(product));
-      // add the product to localStorage as well
-      addFavoriteToLocalStorage(product);
+      addFavoriteToLocalStorage(product, userInfo._id);
     }
   };
 
